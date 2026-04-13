@@ -27,8 +27,14 @@ load_dotenv()
 # Import ddtrace for Datadog APM
 try:
     from ddtrace import tracer, patch_all
+    from ddtrace.llmobs import LLMObs
     # Patch all supported libraries (requests, aiohttp, etc.)
     patch_all()
+    # Enable LLM Observability for AI tracing (prompts, completions, token usage)
+    LLMObs.enable(
+        ml_app=os.getenv("DD_LLMOBS_ML_APP", "langsmith-ddog-distributed-tracing-demo"),
+        agentless_enabled=os.getenv("DD_LLMOBS_AGENTLESS_ENABLED", "0") == "1",
+    )
     DATADOG_ENABLED = True
 except ImportError:
     DATADOG_ENABLED = False
